@@ -87,6 +87,40 @@ async function loginUser(userId, password) {
     }
 }
 
+// Cambia el nombre del perfil. Devuelve {ok:true, user} o {ok:false, error}.
+async function updateUserProfile(userId, nombre) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/profile`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre })
+        });
+        const data = await response.json();
+        if (!response.ok) return { ok: false, error: data.error || 'No se pudo guardar' };
+        return { ok: true, user: data };
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        return { ok: false, error: 'No se pudo conectar con el servidor' };
+    }
+}
+
+// Cambia la contraseña del perfil (pide la actual). Devuelve {ok:true} o {ok:false, error}.
+async function updateUserPassword(userId, currentPassword, newPassword) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/password`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const data = await response.json();
+        if (!response.ok) return { ok: false, error: data.error || 'No se pudo guardar' };
+        return { ok: true };
+    } catch (error) {
+        console.error('Error updating password:', error);
+        return { ok: false, error: 'No se pudo conectar con el servidor' };
+    }
+}
+
 // Get a single task by ID
 async function getTaskById(taskId) {
     try {

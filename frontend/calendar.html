@@ -1181,6 +1181,7 @@
                         <li><a href="watchlist.html">Watchlist</a></li>
                         <li><a href="cumpleanos.html">Cumpleaños</a></li>
                         <li><a href="suscripciones.html">Suscripciones</a></li>
+                        <li><a href="ajustes.html">Ajustes</a></li>
                         <hr class="sidebar-divider">
                         <li><a href="#" class="logout-link" onclick="doLogout(event)">⏻ Cerrar sesión</a></li>
                     </ul>
@@ -1363,7 +1364,7 @@
     </div>
 
     <script src="js/catalog.js?v=2"></script>
-    <script src="js/api.js?v=5"></script>
+    <script src="js/api.js?v=6"></script>
     <script src="js/birthdays.js?v=1"></script>
     <script src="js/recurring.js?v=1"></script>
     <script>
@@ -1515,7 +1516,7 @@
         }
 
         function openSettings() {
-            showToast('Todavía no disponible', 'info');
+            window.location.href = 'ajustes.html';
         }
 
         async function loadCategories() {
