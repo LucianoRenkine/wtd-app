@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-08-navidad",
+    "date": "2026-12-08",
+    "title": "🎄 Llegó la Navidad a WTD",
+    "summary": "Papá Noel te saluda en el Home hasta el 6 de enero.",
+    "sections": [
+      {
+        "icon": "🎅",
+        "title": "Decoración navideña",
+        "items": [
+          "Entrá a Home entre hoy y el 6 de enero para ver el saludo navideño: Papá Noel, renos, luces y un Feliz Navidad bien grande.",
+          "Si no lo querés ver más este año, tiene un botón para eso justo abajo."
+        ]
+      }
+    ]
+  },
+  {
     "id": "2026-11-27-ajustes",
     "date": "2026-11-27",
     "title": "Nuevo apartado de Ajustes",
