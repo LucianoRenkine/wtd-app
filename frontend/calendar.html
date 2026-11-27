@@ -1672,9 +1672,11 @@
             const MAX_PILLS = isSelected ? 3 : 4;
 
             // Los cumpleaños no son píldoras: van como marca junto al número del día.
-            // Suscripciones y tareas repetidas sí, antes de las tareas del día.
+            // Suscripciones y tareas repetidas sí, al final del día (después de
+            // las tareas) — así no tapan lo que hay que hacer apenas se abre
+            // el mes.
             const dayRecs = allRecurrings.filter(r => recOnDay(r, dayStr));
-            const dayItems = [...dayRecs.map(r => ({ rec: r })), ...dayTasks.map(t => ({ task: t }))];
+            const dayItems = [...dayTasks.map(t => ({ task: t })), ...dayRecs.map(r => ({ rec: r }))];
             dayItems.slice(0, MAX_PILLS).forEach(it => {
                 cell.appendChild(it.rec ? buildRecurringPill(it.rec, dayStr) : buildPill(it.task, dayStr, date));
             });
