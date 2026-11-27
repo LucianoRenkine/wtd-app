@@ -1,5 +1,29 @@
 [
   {
+    "id": "2026-11-27-ajustes",
+    "date": "2026-11-27",
+    "title": "Nuevo apartado de Ajustes",
+    "summary": "Desde Ajustes ahora podés cambiar tu nombre y contraseña, elegir el tema y activar las notificaciones, todo en un solo lugar.",
+    "sections": [
+      {
+        "icon": "⚙️",
+        "title": "Ajustes",
+        "items": [
+          "Nuevo ícono de Ajustes: el engranaje arriba a la derecha en Home y Calendario, o la opción Ajustes en el menú ☰ del resto de las páginas.",
+          "Cambiá tu nombre o tu contraseña cuando quieras.",
+          "Elegí el tema claro, oscuro o automático, y activá o desactivá las notificaciones, sin tener que buscarlo en cada menú."
+        ]
+      },
+      {
+        "icon": "📅",
+        "title": "Calendario",
+        "items": [
+          "Las suscripciones y tareas repetidas ahora aparecen al final de cada día, después de tus tareas, para que lo que tenés que hacer hoy se vea primero."
+        ]
+      }
+    ]
+  },
+  {
     "id": "2026-10-28-suscripciones",
     "date": "2026-10-28",
     "title": "Nueva página de Suscripciones",
