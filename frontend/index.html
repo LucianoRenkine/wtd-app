@@ -858,6 +858,75 @@
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .toast.error { border-color: rgba(244, 63, 94, 0.5); color: var(--danger); }
         .toast.success { border-color: rgba(16, 185, 129, 0.5); color: var(--ok); }
+
+        /* ── Decoración navideña (8/12 → 6/1) ── */
+        .xmas-overlay {
+            position: fixed; inset: 0; z-index: 500;
+            background: radial-gradient(ellipse at top, #16213e 0%, #0b1026 55%, #060914 100%);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s;
+            overflow: hidden; padding: 20px;
+        }
+        .xmas-overlay.active { opacity: 1; visibility: visible; }
+
+        .xmas-star { position: absolute; color: #fff; opacity: 0.85; animation: xmas-twinkle 2.4s ease-in-out infinite; }
+        @keyframes xmas-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+        .xmas-snow { position: absolute; top: -5%; color: #fff; opacity: 0.85; animation: xmas-fall linear infinite; }
+        @keyframes xmas-fall {
+            0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+            50%  { transform: translateY(55vh) translateX(18px) rotate(180deg); }
+            100% { transform: translateY(112vh) translateX(-10px) rotate(360deg); }
+        }
+
+        .xmas-lights { position: absolute; top: 0; left: 0; right: 0; height: 60px; }
+        .xmas-bulb { animation: xmas-glow 1.6s ease-in-out infinite; }
+        @keyframes xmas-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+        .xmas-card {
+            position: relative; z-index: 2;
+            width: min(480px, 100%); max-height: 100%; overflow-y: auto;
+            text-align: center; color: #fff; padding: 46px 20px 28px;
+        }
+        .xmas-close {
+            position: absolute; top: -6px; right: 4px; z-index: 5;
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.14); color: #fff; font-size: 1em; cursor: pointer;
+        }
+        .xmas-close:hover { background: rgba(255,255,255,0.26); }
+
+        .xmas-santa { width: 150px; margin: 0 auto 6px; display: block; }
+        .xmas-arm { transform-origin: 101px 96px; animation: xmas-wave 1.1s ease-in-out infinite; }
+        @keyframes xmas-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-32deg); } }
+
+        .xmas-title {
+            font-size: clamp(1.8em, 7vw, 2.6em); font-weight: 800; margin: 6px 0 2px;
+            color: #ffd36e; text-shadow: 0 0 18px rgba(255, 211, 110, 0.55);
+        }
+        .xmas-subtitle {
+            font-size: clamp(1.3em, 5vw, 1.8em); font-weight: 800; margin: 0 0 14px;
+            color: #ff8fab; text-shadow: 0 0 14px rgba(255, 143, 171, 0.45);
+        }
+        .xmas-hint { font-size: 0.82em; color: rgba(255,255,255,0.65); margin-bottom: 10px; }
+        .xmas-sleigh-row {
+            display: flex; align-items: center; justify-content: center; gap: 2px;
+            font-size: 1.8em; margin-top: 10px;
+        }
+        .xmas-reindeer-rope { color: rgba(255,255,255,0.4); font-size: 0.6em; margin: 0 2px; }
+        .xmas-reindeer { display: inline-block; animation: xmas-trot 1.4s ease-in-out infinite; }
+        .xmas-reindeer.r2 { animation-delay: 0.15s; }
+        .xmas-reindeer.r3 { animation-delay: 0.3s; }
+        .xmas-sleigh-emoji { display: inline-block; animation: xmas-trot 1.4s ease-in-out infinite; animation-delay: 0.45s; }
+        @keyframes xmas-trot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+        .xmas-gift { position: absolute; animation: xmas-sway 3s ease-in-out infinite; }
+        @keyframes xmas-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+        .xmas-skip {
+            display: inline-block; margin-top: 14px; font-size: 0.78em;
+            color: rgba(255,255,255,0.55); text-decoration: underline; cursor: pointer; background: none; border: none;
+        }
+        .xmas-skip:hover { color: #fff; }
     </style>
     <link rel="stylesheet" href="css/theme.css?v=9">
 </head>
@@ -1076,6 +1145,60 @@
     </div>
 
     <div class="toast" id="toast"></div>
+
+    <!-- Decoración navideña: se arma entera por JS (estrellas, nieve y luces
+         random) en xmasInit(); acá solo van las partes fijas. -->
+    <div class="xmas-overlay" id="xmasOverlay" onclick="if (event.target === this) xmasClose()">
+        <div class="xmas-lights" id="xmasLights"></div>
+        <div class="xmas-card">
+            <button class="xmas-close" onclick="xmasClose()" aria-label="Cerrar">✕</button>
+
+            <div class="xmas-gift" style="left:6%; top:8%; font-size:1.8em;" aria-hidden="true">🎁</div>
+            <div class="xmas-gift" style="right:6%; top:14%; font-size:1.6em; animation-delay:0.6s;" aria-hidden="true">🎁</div>
+            <div class="xmas-gift" style="left:10%; bottom:10%; font-size:1.5em; animation-delay:1.1s;" aria-hidden="true">🎀</div>
+            <div class="xmas-gift" style="right:8%; bottom:16%; font-size:1.7em; animation-delay:0.3s;" aria-hidden="true">⭐</div>
+
+            <!-- Papá Noel saludando -->
+            <svg class="xmas-santa" viewBox="0 0 200 220" aria-hidden="true">
+                <ellipse cx="100" cy="150" rx="55" ry="48" fill="#c23b3b"/>
+                <rect x="58" y="90" width="84" height="60" rx="30" fill="#c23b3b"/>
+                <rect x="58" y="138" width="84" height="14" fill="#fff"/>
+                <circle cx="100" cy="150" r="7" fill="#f1c27d"/>
+                <circle cx="100" cy="86" r="38" fill="#f1c27d"/>
+                <circle cx="84" cy="88" r="4" fill="#5a3b2b"/>
+                <circle cx="116" cy="88" r="4" fill="#5a3b2b"/>
+                <circle cx="80" cy="98" r="6" fill="#f0a0a0" opacity="0.7"/>
+                <circle cx="120" cy="98" r="6" fill="#f0a0a0" opacity="0.7"/>
+                <path d="M78 104 Q100 118 122 104" stroke="#8a5a3b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M62 100 Q100 150 138 100 Q140 140 100 150 Q60 140 62 100 Z" fill="#fff"/>
+                <path d="M62 60 Q100 40 138 60 L132 90 Q100 72 68 90 Z" fill="#c23b3b"/>
+                <circle cx="62" cy="62" r="10" fill="#fff"/>
+                <circle cx="140" cy="40" r="9" fill="#fff"/>
+                <path d="M62 62 Q110 10 140 40" stroke="#c23b3b" stroke-width="16" fill="none" stroke-linecap="round"/>
+                <rect x="86" y="178" width="28" height="10" rx="4" fill="#5a3b2b"/>
+                <!-- Brazo que saluda -->
+                <g class="xmas-arm">
+                    <rect x="92" y="96" width="18" height="44" rx="9" fill="#c23b3b" transform="rotate(-10 101 96)"/>
+                    <circle cx="86" cy="60" r="11" fill="#fff"/>
+                </g>
+            </svg>
+
+            <div class="xmas-title">¡Feliz Navidad!</div>
+            <div class="xmas-subtitle">Te amo 💕</div>
+            <p class="xmas-hint">De parte de WTD — y de los dos.</p>
+
+            <!-- Trineo + renos -->
+            <div class="xmas-sleigh-row">
+                <span class="xmas-reindeer r1">🦌</span>
+                <span class="xmas-reindeer r2">🦌</span>
+                <span class="xmas-reindeer r3">🦌</span>
+                <span class="xmas-reindeer-rope">┄┄</span>
+                <span class="xmas-sleigh-emoji">🛷</span>
+            </div>
+
+            <button type="button" class="xmas-skip" onclick="xmasSkipYear()">No mostrar más este año</button>
+        </div>
+    </div>
 
     <!-- Task Detail Panel -->
     <div class="task-detail-overlay" id="taskDetailOverlay" onclick="closeTaskDetail()"></div>
@@ -1539,6 +1662,81 @@
             setTimeout(() => { document.getElementById('doneBar').style.width = rate + '%'; }, 200);
         }
         loadInsights();
+
+        /* ── Decoración navideña (8/12 → 6/1, todos los años) ──
+           ?xmasPreview=1 en la URL la muestra igual, sin importar la fecha
+           ni si ya se vio/saltó — para probarla sin esperar a diciembre. */
+        (function xmasInit() {
+            const preview = new URLSearchParams(location.search).get('xmasPreview') === '1';
+            const today = new Date();
+            const m = today.getMonth() + 1, d = today.getDate();
+            const inSeason = (m === 12 && d >= 8) || (m === 1 && d <= 6);
+            if (!preview && !inSeason) return;
+
+            // "Año de temporada": diciembre cuenta para su propio año,
+            // enero cuenta para el diciembre anterior (misma temporada).
+            const seasonYear = m === 1 ? today.getFullYear() - 1 : today.getFullYear();
+
+            if (!preview) {
+                if (localStorage.getItem('wtdXmasSkip') === String(seasonYear)) return;
+                if (localStorage.getItem('wtdXmasSeenDate') === toLocalDateStr(today)) return;
+            }
+
+            // Estrellas y nieve: posiciones/tiempos al azar, generadas una
+            // sola vez por apertura (no hace falta que sean iguales siempre).
+            const stars = document.createElement('div');
+            for (let i = 0; i < 28; i++) {
+                const s = document.createElement('div');
+                s.className = 'xmas-star';
+                s.textContent = Math.random() < 0.5 ? '✦' : '✧';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 70 + '%';
+                s.style.fontSize = (0.6 + Math.random() * 1.1) + 'em';
+                s.style.animationDelay = (Math.random() * 2.4) + 's';
+                stars.appendChild(s);
+            }
+            for (let i = 0; i < 22; i++) {
+                const f = document.createElement('div');
+                f.className = 'xmas-snow';
+                f.textContent = '❄';
+                f.style.left = Math.random() * 100 + '%';
+                f.style.fontSize = (0.7 + Math.random() * 1) + 'em';
+                f.style.animationDuration = (7 + Math.random() * 6) + 's';
+                f.style.animationDelay = (Math.random() * 8) + 's';
+                stars.appendChild(f);
+            }
+            document.getElementById('xmasOverlay').appendChild(stars);
+
+            // Guirnalda de luces arriba de todo.
+            const lightsColors = ['#ff5a5a', '#5aff8a', '#ffd35a', '#5ab8ff', '#ff5ad1'];
+            const lightsBox = document.getElementById('xmasLights');
+            const n = Math.ceil(window.innerWidth / 36);
+            let bulbsHtml = '<svg width="100%" height="60" style="position:absolute;top:0;left:0">';
+            for (let i = 0; i < n; i++) {
+                const x = i * 36 + 18;
+                bulbsHtml += `<path d="M${x - 18} 6 Q${x} 26 ${x + 18} 6" stroke="#2a2a2a" stroke-width="2" fill="none"/>`;
+            }
+            for (let i = 0; i < n; i++) {
+                const x = i * 36 + 18;
+                bulbsHtml += `<circle class="xmas-bulb" cx="${x}" cy="18" r="5" fill="${lightsColors[i % lightsColors.length]}" style="animation-delay:${(i % 5) * 0.2}s"/>`;
+            }
+            bulbsHtml += '</svg>';
+            lightsBox.innerHTML = bulbsHtml;
+
+            document.getElementById('xmasOverlay').classList.add('active');
+        })();
+
+        function xmasClose() {
+            document.getElementById('xmasOverlay').classList.remove('active');
+            localStorage.setItem('wtdXmasSeenDate', toLocalDateStr(new Date()));
+        }
+
+        function xmasSkipYear() {
+            const today = new Date();
+            const seasonYear = (today.getMonth() + 1) === 1 ? today.getFullYear() - 1 : today.getFullYear();
+            localStorage.setItem('wtdXmasSkip', String(seasonYear));
+            xmasClose();
+        }
     </script>
 </body>
 </html>
