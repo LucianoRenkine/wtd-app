@@ -567,3 +567,43 @@ li.theme-setting { list-style: none; margin: 8px 0 !important; padding: 0 10px; 
 .bell-btn:hover { background: rgba(var(--ink-rgb), 0.055); color: var(--ink); }
 .bell-btn.active { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.45); }
 .bell-dot { position: absolute; top: 5px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+
+/* ── Decoración navideña: fondo ambiente (8/12 → 6/1) ──
+   Se arma en js/xmas.js, incluido en cualquier página que la quiera.
+   Va detrás de todo, no bloquea clicks, y usa colores propios (no
+   blanco puro) para que se note en claro y en oscuro sin tapar nada. */
+.xmas-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    overflow: hidden; opacity: 0; transition: opacity 0.6s;
+}
+.xmas-bg.active { opacity: 1; }
+.xmas-bg .xmas-star { color: rgba(166, 61, 99, 0.4); }
+.xmas-bg .xmas-snow { color: rgba(76, 140, 199, 0.4); }
+:root[data-theme="dark"] .xmas-bg .xmas-star { color: rgba(255, 211, 110, 0.5); }
+:root[data-theme="dark"] .xmas-bg .xmas-snow { color: rgba(255, 255, 255, 0.4); }
+
+/* Guirnalda de luces: por encima del header (colgada del borde de la
+   pantalla), no detrás — si no, el header la tapa. */
+.xmas-bg-lights {
+    position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60;
+    pointer-events: none; opacity: 0; transition: opacity 0.6s;
+}
+.xmas-bg-lights.active { opacity: 0.9; }
+
+.xmas-star { position: absolute; color: #fff; opacity: 0.85; animation: xmas-twinkle 2.4s ease-in-out infinite; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+.xmas-snow { position: absolute; top: -5%; color: #fff; opacity: 0.85; animation: xmas-fall linear infinite; }
+@keyframes xmas-fall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+    50%  { transform: translateY(55vh) translateX(18px) rotate(180deg); }
+    100% { transform: translateY(112vh) translateX(-10px) rotate(360deg); }
+}
+
+.xmas-lights { position: absolute; top: 0; left: 0; right: 0; height: 60px; }
+.xmas-bulb { animation: xmas-glow 1.6s ease-in-out infinite; }
+@keyframes xmas-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* Marca de navidad/año nuevo en el día del calendario (como la de cumpleaños). */
+.day-cell.other-month .xmas-day-mark,
+.day-cell.past:not(.other-month) .xmas-day-mark { filter: grayscale(0.85); opacity: 0.7; }

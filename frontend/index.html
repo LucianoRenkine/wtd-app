@@ -13,6 +13,7 @@
     <meta name="theme-color" content="#0c121c">
     <script src="js/push.js?v=1" defer></script>
     <script src="js/novedades.js?v=2" defer></script>
+    <script src="js/xmas.js?v=1" defer></script>
     <title>WTD - What to Do</title>
     <script>if (!localStorage.getItem('wtdAuth')) location.replace('login.html');</script>
     <style>
@@ -859,28 +860,9 @@
         .toast.error { border-color: rgba(244, 63, 94, 0.5); color: var(--danger); }
         .toast.success { border-color: rgba(16, 185, 129, 0.5); color: var(--ok); }
 
-        /* ── Decoración navideña ── */
-
-        /* Fondo ambiente (8/12 → 6/1): detrás de todo, no bloquea clicks.
-           Colores propios (no los blancos del popup) para que se note
-           tanto en tema claro como oscuro sin tapar el contenido. */
-        .xmas-bg {
-            position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            overflow: hidden; opacity: 0; transition: opacity 0.6s;
-        }
-        .xmas-bg.active { opacity: 1; }
-        .xmas-bg .xmas-star { color: rgba(166, 61, 99, 0.4); }
-        .xmas-bg .xmas-snow { color: rgba(76, 140, 199, 0.4); }
-        /* Van por encima del header (como una guirnalda colgada del borde
-           de la pantalla), no detrás — si no, el header las tapa. */
-        .xmas-bg-lights {
-            position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60;
-            pointer-events: none; opacity: 0; transition: opacity 0.6s;
-        }
-        .xmas-bg-lights.active { opacity: 0.9; }
-        :root[data-theme="dark"] .xmas-bg .xmas-star { color: rgba(255, 211, 110, 0.5); }
-        :root[data-theme="dark"] .xmas-bg .xmas-snow { color: rgba(255, 255, 255, 0.4); }
-
+        /* ── Decoración navideña: popup "¡Feliz Navidad!" / "¡Feliz Año
+           Nuevo!" ── El fondo ambiente (estrellas/nieve/luces) vive en
+           theme.css + js/xmas.js, compartido con otras páginas. */
         .xmas-overlay {
             position: fixed; inset: 0; z-index: 500;
             background: radial-gradient(ellipse at top, #16213e 0%, #0b1026 55%, #060914 100%);
@@ -889,20 +871,6 @@
             overflow: hidden; padding: 20px;
         }
         .xmas-overlay.active { opacity: 1; visibility: visible; }
-
-        .xmas-star { position: absolute; color: #fff; opacity: 0.85; animation: xmas-twinkle 2.4s ease-in-out infinite; }
-        @keyframes xmas-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
-
-        .xmas-snow { position: absolute; top: -5%; color: #fff; opacity: 0.85; animation: xmas-fall linear infinite; }
-        @keyframes xmas-fall {
-            0%   { transform: translateY(0) translateX(0) rotate(0deg); }
-            50%  { transform: translateY(55vh) translateX(18px) rotate(180deg); }
-            100% { transform: translateY(112vh) translateX(-10px) rotate(360deg); }
-        }
-
-        .xmas-lights { position: absolute; top: 0; left: 0; right: 0; height: 60px; }
-        .xmas-bulb { animation: xmas-glow 1.6s ease-in-out infinite; }
-        @keyframes xmas-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 
         .xmas-card {
             position: relative; z-index: 2;
@@ -956,14 +924,9 @@
         }
         .xmas-skip:hover { color: #fff; }
     </style>
-    <link rel="stylesheet" href="css/theme.css?v=9">
+    <link rel="stylesheet" href="css/theme.css?v=10">
 </head>
 <body>
-
-    <!-- Decoración de fondo (8/12 → 6/1): no bloquea nada, va detrás de
-         todo el contenido. El popup grande es aparte, más abajo. -->
-    <div class="xmas-bg" id="xmasBg"></div>
-    <div class="xmas-bg-lights" id="xmasBgLights"></div>
 
     <!-- Header -->
     <div class="page-shell">
@@ -1766,27 +1729,19 @@
         }
 
         (function xmasInit() {
-            const params = new URLSearchParams(location.search);
+            // El fondo ambiente (estrellas/nieve/luces) lo arma solo
+            // js/xmas.js, compartido con otras páginas. Acá solo decidimos
+            // el popup grande, que es propio de Home.
             // ?xmasPreview=1 fuerza el saludo de navidad; ?xmasPreview=newyear
-            // fuerza el de año nuevo. Cualquiera de los dos fuerza también
-            // el fondo. Sirve para probar sin esperar a la fecha real.
+            // fuerza el de año nuevo. Sirve para probar sin esperar a la
+            // fecha real.
+            const params = new URLSearchParams(location.search);
             const previewParam = params.get('xmasPreview');
             const preview = !!previewParam;
             const today = new Date();
             const m = today.getMonth() + 1, d = today.getDate();
-            const inBgSeason = (m === 12 && d >= 8) || (m === 1 && d <= 6);
             const inXmasWeek = (m === 12 && d >= 25 && d <= 31);
             const inNewYearDays = (m === 1 && d >= 1 && d <= 2);
-
-            if (preview || inBgSeason) {
-                const bg = document.getElementById('xmasBg');
-                xmasBuildStarsAndSnow(bg, { count: 40, snowCount: 34, starSpread: 100 });
-                bg.classList.add('active');
-
-                const lights = document.getElementById('xmasBgLights');
-                xmasBuildLights(lights);
-                lights.classList.add('active');
-            }
 
             let mode = null;
             if (previewParam === 'newyear') mode = 'newyear';
