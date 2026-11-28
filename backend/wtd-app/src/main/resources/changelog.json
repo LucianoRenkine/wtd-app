@@ -1,17 +1,47 @@
 [
   {
-    "id": "2026-12-08-navidad",
-    "date": "2026-12-08",
-    "title": "🎄 Llegó la Navidad a WTD",
-    "summary": "Desde hoy y hasta el 6 de enero, Home se viste de navidad.",
+    "id": "2027-01-01-ano-nuevo",
+    "date": "2027-01-01",
+    "title": "🎆 Feliz año nuevo",
+    "summary": "Home te saluda para el año nuevo.",
+    "sections": [
+      {
+        "icon": "🎆",
+        "title": "Feliz año nuevo",
+        "items": [
+          "Al entrar a Home te espera un saludo de año nuevo, con fuegos artificiales y brindis.",
+          "Si no lo querés ver más, tiene un botón para eso."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-saludo-navidad",
+    "date": "2026-12-25",
+    "title": "🎅 Feliz Navidad",
+    "summary": "Papá Noel te saluda al entrar a Home.",
     "sections": [
       {
         "icon": "🎅",
+        "title": "Feliz Navidad",
+        "items": [
+          "Al entrar a Home te espera un saludo navideño: Papá Noel, renos y un Feliz Navidad bien grande.",
+          "Si no lo querés ver más, tiene un botón para eso."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2026-12-08-decoracion-navidad",
+    "date": "2026-12-08",
+    "title": "🎄 Llegó la Navidad a WTD",
+    "summary": "Home se viste de navidad hasta el 6 de enero.",
+    "sections": [
+      {
+        "icon": "🎄",
         "title": "Decoración navideña",
         "items": [
-          "Desde hoy y hasta el 6 de enero, Home tiene luces, estrellas y nieve de fondo, sin tapar nada.",
-          "Del 25 al 31 de diciembre, además, un saludo especial al entrar: Papá Noel, renos, un Feliz Navidad bien grande.",
-          "Si no lo querés ver más, el saludo especial tiene un botón para eso."
+          "Desde hoy y hasta el 6 de enero, Home tiene luces, estrellas y nieve de fondo, sin tapar nada."
         ]
       }
     ]
