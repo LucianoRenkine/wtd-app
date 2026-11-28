@@ -859,7 +859,28 @@
         .toast.error { border-color: rgba(244, 63, 94, 0.5); color: var(--danger); }
         .toast.success { border-color: rgba(16, 185, 129, 0.5); color: var(--ok); }
 
-        /* ── Decoración navideña (8/12 → 6/1) ── */
+        /* ── Decoración navideña ── */
+
+        /* Fondo ambiente (8/12 → 6/1): detrás de todo, no bloquea clicks.
+           Colores propios (no los blancos del popup) para que se note
+           tanto en tema claro como oscuro sin tapar el contenido. */
+        .xmas-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            overflow: hidden; opacity: 0; transition: opacity 0.6s;
+        }
+        .xmas-bg.active { opacity: 1; }
+        .xmas-bg .xmas-star { color: rgba(166, 61, 99, 0.4); }
+        .xmas-bg .xmas-snow { color: rgba(76, 140, 199, 0.4); }
+        /* Van por encima del header (como una guirnalda colgada del borde
+           de la pantalla), no detrás — si no, el header las tapa. */
+        .xmas-bg-lights {
+            position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60;
+            pointer-events: none; opacity: 0; transition: opacity 0.6s;
+        }
+        .xmas-bg-lights.active { opacity: 0.9; }
+        :root[data-theme="dark"] .xmas-bg .xmas-star { color: rgba(255, 211, 110, 0.5); }
+        :root[data-theme="dark"] .xmas-bg .xmas-snow { color: rgba(255, 255, 255, 0.4); }
+
         .xmas-overlay {
             position: fixed; inset: 0; z-index: 500;
             background: radial-gradient(ellipse at top, #16213e 0%, #0b1026 55%, #060914 100%);
@@ -931,6 +952,11 @@
     <link rel="stylesheet" href="css/theme.css?v=9">
 </head>
 <body>
+
+    <!-- Decoración de fondo (8/12 → 6/1): no bloquea nada, va detrás de
+         todo el contenido. El popup grande es aparte, más abajo. -->
+    <div class="xmas-bg" id="xmasBg"></div>
+    <div class="xmas-bg-lights" id="xmasBgLights"></div>
 
     <!-- Header -->
     <div class="page-shell">
@@ -1663,39 +1689,25 @@
         }
         loadInsights();
 
-        /* ── Decoración navideña (8/12 → 6/1, todos los años) ──
-           ?xmasPreview=1 en la URL la muestra igual, sin importar la fecha
-           ni si ya se vio/saltó — para probarla sin esperar a diciembre. */
-        (function xmasInit() {
-            const preview = new URLSearchParams(location.search).get('xmasPreview') === '1';
-            const today = new Date();
-            const m = today.getMonth() + 1, d = today.getDate();
-            const inSeason = (m === 12 && d >= 8) || (m === 1 && d <= 6);
-            if (!preview && !inSeason) return;
-
-            // "Año de temporada": diciembre cuenta para su propio año,
-            // enero cuenta para el diciembre anterior (misma temporada).
-            const seasonYear = m === 1 ? today.getFullYear() - 1 : today.getFullYear();
-
-            if (!preview) {
-                if (localStorage.getItem('wtdXmasSkip') === String(seasonYear)) return;
-                if (localStorage.getItem('wtdXmasSeenDate') === toLocalDateStr(today)) return;
-            }
-
-            // Estrellas y nieve: posiciones/tiempos al azar, generadas una
-            // sola vez por apertura (no hace falta que sean iguales siempre).
-            const stars = document.createElement('div');
-            for (let i = 0; i < 28; i++) {
+        /* ── Decoración navideña ──
+           Dos capas independientes, todos los años, sin tocar nada:
+           - Fondo ambiente (estrellas + nieve + luces), del 8/12 al 6/1,
+             detrás de toda la página — no tapa ni bloquea nada.
+           - Popup de "¡Feliz Navidad!", solo del 25 al 31/12.
+           ?xmasPreview=1 fuerza las dos, sin importar la fecha ni si ya
+           se vio/saltó — para probar sin esperar a diciembre. */
+        function xmasBuildStarsAndSnow(container, { count = 28, snowCount = 22, starSpread = 70 } = {}) {
+            for (let i = 0; i < count; i++) {
                 const s = document.createElement('div');
                 s.className = 'xmas-star';
                 s.textContent = Math.random() < 0.5 ? '✦' : '✧';
                 s.style.left = Math.random() * 100 + '%';
-                s.style.top = Math.random() * 70 + '%';
+                s.style.top = Math.random() * starSpread + '%';
                 s.style.fontSize = (0.6 + Math.random() * 1.1) + 'em';
                 s.style.animationDelay = (Math.random() * 2.4) + 's';
-                stars.appendChild(s);
+                container.appendChild(s);
             }
-            for (let i = 0; i < 22; i++) {
+            for (let i = 0; i < snowCount; i++) {
                 const f = document.createElement('div');
                 f.className = 'xmas-snow';
                 f.textContent = '❄';
@@ -1703,26 +1715,55 @@
                 f.style.fontSize = (0.7 + Math.random() * 1) + 'em';
                 f.style.animationDuration = (7 + Math.random() * 6) + 's';
                 f.style.animationDelay = (Math.random() * 8) + 's';
-                stars.appendChild(f);
+                container.appendChild(f);
             }
-            document.getElementById('xmasOverlay').appendChild(stars);
+        }
 
-            // Guirnalda de luces arriba de todo.
-            const lightsColors = ['#ff5a5a', '#5aff8a', '#ffd35a', '#5ab8ff', '#ff5ad1'];
-            const lightsBox = document.getElementById('xmasLights');
+        function xmasBuildLights(box) {
+            const colors = ['#ff5a5a', '#5aff8a', '#ffd35a', '#5ab8ff', '#ff5ad1'];
             const n = Math.ceil(window.innerWidth / 36);
-            let bulbsHtml = '<svg width="100%" height="60" style="position:absolute;top:0;left:0">';
+            let html = '<svg width="100%" height="60" style="position:absolute;top:0;left:0">';
             for (let i = 0; i < n; i++) {
                 const x = i * 36 + 18;
-                bulbsHtml += `<path d="M${x - 18} 6 Q${x} 26 ${x + 18} 6" stroke="#2a2a2a" stroke-width="2" fill="none"/>`;
+                html += `<path d="M${x - 18} 6 Q${x} 26 ${x + 18} 6" stroke="#2a2a2a" stroke-width="2" fill="none"/>`;
             }
             for (let i = 0; i < n; i++) {
                 const x = i * 36 + 18;
-                bulbsHtml += `<circle class="xmas-bulb" cx="${x}" cy="18" r="5" fill="${lightsColors[i % lightsColors.length]}" style="animation-delay:${(i % 5) * 0.2}s"/>`;
+                html += `<circle class="xmas-bulb" cx="${x}" cy="18" r="5" fill="${colors[i % colors.length]}" style="animation-delay:${(i % 5) * 0.2}s"/>`;
             }
-            bulbsHtml += '</svg>';
-            lightsBox.innerHTML = bulbsHtml;
+            box.innerHTML = html + '</svg>';
+        }
 
+        (function xmasInit() {
+            const params = new URLSearchParams(location.search);
+            const preview = params.get('xmasPreview') === '1';
+            const today = new Date();
+            const m = today.getMonth() + 1, d = today.getDate();
+            const inBgSeason = (m === 12 && d >= 8) || (m === 1 && d <= 6);
+            const inPopupWeek = (m === 12 && d >= 25 && d <= 31);
+
+            if (preview || inBgSeason) {
+                const bg = document.getElementById('xmasBg');
+                xmasBuildStarsAndSnow(bg, { count: 40, snowCount: 34, starSpread: 100 });
+                bg.classList.add('active');
+
+                const lights = document.getElementById('xmasBgLights');
+                xmasBuildLights(lights);
+                lights.classList.add('active');
+            }
+
+            if (!(preview || inPopupWeek)) return;
+
+            // "Año de temporada": para que "no mostrar más este año" valga
+            // toda la semana navideña aunque cruce de un año al otro.
+            const seasonYear = today.getFullYear();
+            if (!preview) {
+                if (localStorage.getItem('wtdXmasSkip') === String(seasonYear)) return;
+                if (localStorage.getItem('wtdXmasSeenDate') === toLocalDateStr(today)) return;
+            }
+
+            xmasBuildStarsAndSnow(document.getElementById('xmasOverlay'));
+            xmasBuildLights(document.getElementById('xmasLights'));
             document.getElementById('xmasOverlay').classList.add('active');
         })();
 
@@ -1732,9 +1773,7 @@
         }
 
         function xmasSkipYear() {
-            const today = new Date();
-            const seasonYear = (today.getMonth() + 1) === 1 ? today.getFullYear() - 1 : today.getFullYear();
-            localStorage.setItem('wtdXmasSkip', String(seasonYear));
+            localStorage.setItem('wtdXmasSkip', String(new Date().getFullYear()));
             xmasClose();
         }
     </script>
