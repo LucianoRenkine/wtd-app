@@ -13,6 +13,7 @@
     <meta name="theme-color" content="#0c121c">
     <script src="js/push.js?v=1" defer></script>
     <script src="js/novedades.js?v=2" defer></script>
+    <script src="js/xmas.js?v=1" defer></script>
     <title>Calendario - WTD</title>
     <style>
         * {
@@ -1133,7 +1134,7 @@
         .toast.error { border-color: rgba(244, 63, 94, 0.5); color: var(--danger); }
         .toast.success { border-color: rgba(16, 185, 129, 0.5); color: var(--ok); }
     </style>
-    <link rel="stylesheet" href="css/theme.css?v=9">
+    <link rel="stylesheet" href="css/theme.css?v=10">
 </head>
 <body>
     <div class="page-shell">
@@ -1636,6 +1637,15 @@
                     e.stopPropagation();
                     window.location.href = 'cumpleanos.html?q=' + encodeURIComponent(dayBdays[0].name);
                 });
+                dayHead.appendChild(mark);
+            }
+            // Navidad y año nuevo: la misma marca que un cumpleaños, sin
+            // guardar nada — son siempre esos dos días, todos los años.
+            if (dayStr.endsWith('-12-25') || dayStr.endsWith('-01-01')) {
+                const isXmas = dayStr.endsWith('-12-25');
+                const mark = document.createElement('span');
+                mark.className = 'bday-mark xmas-day-mark';
+                mark.textContent = isXmas ? '🎄 Navidad' : '🎆 Año nuevo';
                 dayHead.appendChild(mark);
             }
             dayHead.appendChild(dayNum);
