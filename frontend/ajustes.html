@@ -198,8 +198,10 @@
             </div>
         </section>
 
-        <!-- ── Calendario y Home ── -->
-        <section class="settings-card">
+        <!-- ── Calendario y Home ──
+             Oculto hasta el 5/12 (se activa ese día, no hace falta pushear
+             de nuevo: ver hideSection() en el script). -->
+        <section class="settings-card" id="calHomeSection" hidden>
             <h2>Calendario y Home</h2>
             <label class="check-row">
                 <input type="checkbox" id="hidePagosCumples" onchange="toggleHidePagosCumples()">
@@ -303,6 +305,11 @@
             if (!loadAuth()) { window.location.href = 'login.html'; return; }
             document.getElementById('profName').value = currentUser?.nombre || '';
             document.getElementById('hidePagosCumples').checked = localStorage.getItem('wtdHidePagosCumples') === '1';
+
+            // Sale el 5/12 — sin esperar ningún deploy ese día.
+            if (toLocalDateStr(new Date()) >= '2026-12-05') {
+                document.getElementById('calHomeSection').hidden = false;
+            }
         })();
     </script>
 </body>
