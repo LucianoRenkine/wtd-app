@@ -1365,7 +1365,7 @@
     </div>
 
     <script src="js/catalog.js?v=2"></script>
-    <script src="js/api.js?v=6"></script>
+    <script src="js/api.js?v=7"></script>
     <script src="js/birthdays.js?v=1"></script>
     <script src="js/recurring.js?v=1"></script>
     <script>
@@ -1675,7 +1675,7 @@
             // OJO: hasta que pase el 21/12/2026 no se muestra por adelantado
             // (es sorpresa) — navegando el calendario hacia ese día no se
             // tiene que notar. Años siguientes se muestra siempre, normal.
-            const isFirstAniversarioSurprise = dayStr === '2026-12-21' && toLocalDateStr(new Date()) < '2026-12-21';
+            const isFirstAniversarioSurprise = dayStr === '2026-12-21' && !isLive('2026-12-21');
             if (dayStr.endsWith('-12-21') && !isFirstAniversarioSurprise) {
                 const mark = document.createElement('span');
                 mark.className = 'bday-mark xmas-day-mark';

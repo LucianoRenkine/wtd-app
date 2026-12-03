@@ -10,6 +10,18 @@ function toLocalDateStr(date) {
     return `${y}-${m}-${d}`;
 }
 
+// Para una feature con fecha de lanzamiento puntual ("quiero que esto
+// salga el día X"): se puede pushear ya, con la UI/el botón/la sección
+// ya escondida — isLive('YYYY-MM-DD') recién da true cuando la fecha
+// real llega, sin que haga falta otro deploy ese día.
+// Uso típico: `el.hidden = !isLive('2026-12-05');` al armar la página.
+// (Esto es para una fecha puntual, una sola vez. Para algo que se repite
+// todos los años — como la decoración de navidad — se compara mes/día,
+// no una fecha absoluta; ver js/xmas.js.)
+function isLive(dateStr) {
+    return toLocalDateStr(new Date()) >= dateStr;
+}
+
 const IS_LOCAL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 const PROD_API = 'https://wtd-app-production.up.railway.app/api';
 // Permite apuntar el front local al backend de producción: localStorage.wtdApiBase = PROD_API

@@ -217,7 +217,7 @@
         </section>
     </div>
 
-    <script src="js/api.js?v=6"></script>
+    <script src="js/api.js?v=7"></script>
     <script>
         /* ── Menú ── */
         const hamburger      = document.getElementById('hamburger');
@@ -307,7 +307,7 @@
             document.getElementById('hidePagosCumples').checked = localStorage.getItem('wtdHidePagosCumples') === '1';
 
             // Sale el 5/12 — sin esperar ningún deploy ese día.
-            if (toLocalDateStr(new Date()) >= '2026-12-05') {
+            if (isLive('2026-12-05')) {
                 document.getElementById('calHomeSection').hidden = false;
             }
         })();
