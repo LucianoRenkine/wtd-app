@@ -1403,7 +1403,9 @@
             const bdayPromise = BirthdayApi.list();
             const tasks = await getTasksByDateRange(from, to);
             const bdayList = await bdayPromise;
-            upcomingBdays = bdayList ? bdaysBetween(bdayList, today, horizon) : [];
+            // Ajustes ▸ "Ocultar pagos y cumpleaños": no se traen a "Lo que viene".
+            const hidePagosCumples = localStorage.getItem('wtdHidePagosCumples') === '1';
+            upcomingBdays = (bdayList && !hidePagosCumples) ? bdaysBetween(bdayList, today, horizon) : [];
             upcomingTasks = tasks
                 // Prioridad Nula es calendario-only: no aparece acá.
                 .filter(t => !t.completed && t.priority !== 'NONE')
