@@ -1399,6 +1399,11 @@
         let allBirthdays = [];
         let allRecurrings = [];
         let categories = [];
+
+        // Ajustes ▸ "Ocultar pagos y cumpleaños": no borra nada, solo deja
+        // de mostrar los cumpleaños cargados y las suscripciones/tareas
+        // repetidas acá (Navidad, Año nuevo y Aniversario no cuentan).
+        function hidePagosCumples() { return localStorage.getItem('wtdHidePagosCumples') === '1'; }
         let partnerId = null;
 
         /* ── Filtros del calendario ── */
@@ -1644,7 +1649,7 @@
             dayNum.textContent = day;
             const dayHead = document.createElement('div');
             dayHead.className = 'day-head';
-            const dayBdays = allBirthdays.filter(b => bdayOnDay(b, dayStr));
+            const dayBdays = hidePagosCumples() ? [] : allBirthdays.filter(b => bdayOnDay(b, dayStr));
             if (dayBdays.length) {
                 const mark = document.createElement('span');
                 mark.className = 'bday-mark';
@@ -1715,7 +1720,7 @@
             // Suscripciones y tareas repetidas sí, al final del día (después de
             // las tareas) — así no tapan lo que hay que hacer apenas se abre
             // el mes.
-            const dayRecs = allRecurrings.filter(r => recOnDay(r, dayStr));
+            const dayRecs = hidePagosCumples() ? [] : allRecurrings.filter(r => recOnDay(r, dayStr));
             const dayItems = [...dayTasks.map(t => ({ task: t })), ...dayRecs.map(r => ({ rec: r }))];
             dayItems.slice(0, MAX_PILLS).forEach(it => {
                 cell.appendChild(it.rec ? buildRecurringPill(it.rec, dayStr) : buildPill(it.task, dayStr, date));
@@ -2358,8 +2363,8 @@
             });
             const isTimed = t => !t.allDay && t.startTime && !(t.endDate && t.endDate !== t.startDate);
             const allDay = tasks.filter(t => !isTimed(t));
-            const bdays = allBirthdays.filter(b => bdayOnDay(b, dayStr));
-            const recs = allRecurrings.filter(r => recOnDay(r, dayStr));
+            const bdays = hidePagosCumples() ? [] : allBirthdays.filter(b => bdayOnDay(b, dayStr));
+            const recs = hidePagosCumples() ? [] : allRecurrings.filter(r => recOnDay(r, dayStr));
             const timed = tasks.filter(isTimed);
 
             const weekday = WEEKDAYS_DETAIL[date.getDay()];
