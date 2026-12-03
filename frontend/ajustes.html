@@ -89,6 +89,8 @@
         }
         .settings-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
         .settings-row:last-child { margin-bottom: 0; }
+        .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.92em; margin-bottom: 8px; }
+        .check-row input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
         .settings-row label { font-size: 0.82em; font-weight: 600; color: var(--ink-2); }
 
         .field { border: 1px solid rgba(var(--ink-rgb), 0.12); background: var(--surface); border-radius: 10px; font: inherit; font-size: 0.92em; padding: 10px 12px; color: var(--ink); min-width: 0; width: 100%; }
@@ -196,6 +198,16 @@
             </div>
         </section>
 
+        <!-- ── Calendario y Home ── -->
+        <section class="settings-card">
+            <h2>Calendario y Home</h2>
+            <label class="check-row">
+                <input type="checkbox" id="hidePagosCumples" onchange="toggleHidePagosCumples()">
+                Ocultar pagos y cumpleaños en el calendario y en Home
+            </label>
+            <p class="card-hint" style="margin:0">Siguen estando — solo se dejan de mostrar ahí. Se puede reactivar cuando quieras.</p>
+        </section>
+
         <!-- ── Cuenta ── -->
         <section class="settings-card">
             <h2>Cuenta</h2>
@@ -282,9 +294,15 @@
         });
 
         /* ── Inicio ── */
+        function toggleHidePagosCumples() {
+            const on = document.getElementById('hidePagosCumples').checked;
+            localStorage.setItem('wtdHidePagosCumples', on ? '1' : '');
+        }
+
         (function init() {
             if (!loadAuth()) { window.location.href = 'login.html'; return; }
             document.getElementById('profName').value = currentUser?.nombre || '';
+            document.getElementById('hidePagosCumples').checked = localStorage.getItem('wtdHidePagosCumples') === '1';
         })();
     </script>
 </body>
