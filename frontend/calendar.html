@@ -1665,6 +1665,14 @@
                 mark.textContent = isXmas ? '🎄 Navidad' : '🎆 Año nuevo';
                 dayHead.appendChild(mark);
             }
+            // Aniversario: los cumples de Ju y Lulo ya se marcan solos (son
+            // cumpleaños cargados), esto es solo para el 21/12.
+            if (dayStr.endsWith('-12-21')) {
+                const mark = document.createElement('span');
+                mark.className = 'bday-mark xmas-day-mark';
+                mark.textContent = '💕 Aniversario';
+                dayHead.appendChild(mark);
+            }
             dayHead.appendChild(dayNum);
             cell.appendChild(dayHead);
 
