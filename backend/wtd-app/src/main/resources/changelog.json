@@ -47,6 +47,21 @@
     ]
   },
   {
+    "id": "2026-12-05-ocultar-pagos-cumples",
+    "date": "2026-12-05",
+    "title": "🙈 Ocultar pagos y cumpleaños",
+    "summary": "Nuevo check en Ajustes para no ver pagos ni cumpleaños en el calendario y en Home.",
+    "sections": [
+      {
+        "icon": "🙈",
+        "title": "Ajustes",
+        "items": [
+          "Nuevo check en Ajustes ▸ Calendario y Home: \"Ocultar pagos y cumpleaños\". No borra nada, solo deja de mostrarlos en el calendario y en Home cuando lo querés más despejado."
+        ]
+      }
+    ]
+  },
+  {
     "id": "2026-12-03-filtro-categorias",
     "date": "2026-12-03",
     "title": "🏷️ Filtro de categorías múltiple",
@@ -57,13 +72,6 @@
         "title": "Calendario",
         "items": [
           "El filtro de categoría ahora son chips: tildá varias a la vez (por ejemplo, Final y Personal juntas) en vez de elegir una sola."
-        ]
-      },
-      {
-        "icon": "🙈",
-        "title": "Ocultar pagos y cumpleaños",
-        "items": [
-          "Nuevo check en Ajustes ▸ Calendario y Home: \"Ocultar pagos y cumpleaños\". No borra nada, solo deja de mostrarlos en el calendario y en Home cuando lo querés más despejado."
         ]
       }
     ]
