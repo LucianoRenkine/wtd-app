@@ -1667,7 +1667,11 @@
             }
             // Aniversario: los cumples de Ju y Lulo ya se marcan solos (son
             // cumpleaños cargados), esto es solo para el 21/12.
-            if (dayStr.endsWith('-12-21')) {
+            // OJO: hasta que pase el 21/12/2026 no se muestra por adelantado
+            // (es sorpresa) — navegando el calendario hacia ese día no se
+            // tiene que notar. Años siguientes se muestra siempre, normal.
+            const isFirstAniversarioSurprise = dayStr === '2026-12-21' && toLocalDateStr(new Date()) < '2026-12-21';
+            if (dayStr.endsWith('-12-21') && !isFirstAniversarioSurprise) {
                 const mark = document.createElement('span');
                 mark.className = 'bday-mark xmas-day-mark';
                 mark.textContent = '💕 Aniversario';
