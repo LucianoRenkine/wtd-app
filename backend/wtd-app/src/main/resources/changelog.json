@@ -58,6 +58,14 @@
         "items": [
           "El filtro de categoría ahora son chips: tildá varias a la vez (por ejemplo, Final y Personal juntas) en vez de elegir una sola."
         ]
+      },
+      {
+        "icon": "💕",
+        "title": "Aniversario y cumples de los dos",
+        "items": [
+          "El 21 de diciembre (aniversario) y los cumpleaños de Juli y Lulo ya tienen su propio saludo: un cartel en Home y un aviso al celular, en vez del genérico de cumpleaños.",
+          "El aniversario también queda marcado en el calendario, todos los años."
+        ]
       }
     ]
   },
