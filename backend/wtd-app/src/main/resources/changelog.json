@@ -47,6 +47,21 @@
     ]
   },
   {
+    "id": "2026-12-03-filtro-categorias",
+    "date": "2026-12-03",
+    "title": "🏷️ Filtro de categorías múltiple",
+    "summary": "En el Calendario ya podés filtrar por varias categorías a la vez.",
+    "sections": [
+      {
+        "icon": "🏷️",
+        "title": "Calendario",
+        "items": [
+          "El filtro de categoría ahora son chips: tildá varias a la vez (por ejemplo, Final y Personal juntas) en vez de elegir una sola."
+        ]
+      }
+    ]
+  },
+  {
     "id": "2026-11-27-ajustes",
     "date": "2026-11-27",
     "title": "Nuevo apartado de Ajustes",
