@@ -27,6 +27,21 @@
         }
 
         /* ── Header ── */
+        /* ── Aniversario / cumples de los dos: cartel chico en Home ── */
+        .special-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            margin: 16px 40px 0; padding: 14px 18px;
+            background: var(--accent-bg); border: 1px solid rgba(var(--accent-rgb), 0.3);
+            border-radius: 14px; color: var(--accent-ink); font-weight: 600; font-size: 0.95em;
+        }
+        :root[data-theme="dark"] .special-banner { color: var(--ink); }
+        .special-banner-close {
+            background: none; border: none; color: inherit; opacity: 0.6;
+            font-size: 1em; cursor: pointer; flex-shrink: 0;
+        }
+        .special-banner-close:hover { opacity: 1; }
+        @media (max-width: 900px) { .special-banner { margin: 12px 16px 0; } }
+
         header {
             background: var(--glass);
             backdrop-filter: blur(10px);
@@ -984,6 +999,13 @@
             </div>
             <div class="sidebar-overlay" id="overlay"></div>
 
+    <!-- Aniversario (21/12) y cumples de los dos (27/1, 11/5): cartel chico,
+         se arma solo esos días, se puede cerrar. -->
+    <div class="special-banner" id="specialBanner" hidden>
+        <span id="specialBannerText"></span>
+        <button type="button" class="special-banner-close" onclick="closeSpecialBanner()" aria-label="Cerrar">✕</button>
+    </div>
+
     <!-- Todo esto entra en una pantalla, sin scrollear la página: "Lo que
          viene" scrollea internamente si hay más de un par de tareas, pero
          "Nuestros Números" siempre queda a la vista entero. -->
@@ -1779,6 +1801,32 @@
             const skipKey = window.xmasActiveMode === 'newyear' ? 'wtdNewYearSkip' : 'wtdXmasSkip';
             localStorage.setItem(skipKey, String(new Date().getFullYear()));
             xmasClose();
+        }
+
+        /* ── Aniversario (21/12) y cumples de los dos (27/1, 11/5) ──
+           Mismas fechas que el saludo especial del backend (NotificationJob).
+           ?specialPreview=aniversario|juli|lulo fuerza el cartel, para probar. */
+        (function specialBannerInit() {
+            const SPECIAL = {
+                '12-21': '💕 Hoy es aniversario. ¡Feliz aniversario!',
+                '01-27': '🎂 Hoy cumple Juli. ¡Feliz cumpleaños, amor! 💕',
+                '05-11': '🎂 Hoy cumple Lulo. ¡Feliz cumpleaños, amor! 💕'
+            };
+            const previewKey = { aniversario: '12-21', juli: '01-27', lulo: '05-11' }[new URLSearchParams(location.search).get('specialPreview')];
+            const today = new Date();
+            const todayKey = previewKey || `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            const text = SPECIAL[todayKey];
+            if (!text) return;
+
+            if (!previewKey && localStorage.getItem('wtdSpecialSeenDate') === toLocalDateStr(today)) return;
+
+            document.getElementById('specialBannerText').textContent = text;
+            document.getElementById('specialBanner').hidden = false;
+        })();
+
+        function closeSpecialBanner() {
+            document.getElementById('specialBanner').hidden = true;
+            localStorage.setItem('wtdSpecialSeenDate', toLocalDateStr(new Date()));
         }
     </script>
 </body>
