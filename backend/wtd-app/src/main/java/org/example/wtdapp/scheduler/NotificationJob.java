@@ -26,6 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.*;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -49,6 +50,14 @@ public class NotificationJob {
     private static final LocalTime LAST_MORNING_CALL = LocalTime.of(21, 0); // si el server estuvo caído, avisa tarde pero no de madrugada
     private static final Duration REMINDER_LEAD = Duration.ofMinutes(15);
     private static final Duration REMINDER_GRACE = Duration.ofMinutes(30);   // después del inicio ya no tiene sentido avisar
+
+    /** Aniversario y cumples de los dos: un saludo propio en vez del genérico de
+     *  cumpleaños, todos los años, sin tocar nada. Clave "MM-dd" → {título, cuerpo}. */
+    private static final Map<String, String[]> SPECIAL_DATES = Map.of(
+        "12-21", new String[]{"💕 Feliz aniversario",            "Un año más juntos. Te amo."},
+        "01-27", new String[]{"🎂 Feliz cumpleaños, Juli 💕",     "Que la pases hermosa. Te amo."},
+        "05-11", new String[]{"🎂 Feliz cumpleaños, Lulo 💕",     "Que la pases hermoso. Te amo."}
+    );
 
     private final JsonMapper json = JsonMapper.builder().build();
 
@@ -75,6 +84,7 @@ public class NotificationJob {
         if (!t.isBefore(MORNING) && t.isBefore(LAST_MORNING_CALL)) {
             try { birthdays(now.toLocalDate()); } catch (Exception e) { log.warn("Cumpleaños: {}", e.getMessage()); }
             try { premieres(now.toLocalDate()); } catch (Exception e) { log.warn("Estrenos: {}", e.getMessage()); }
+            try { specialDates(now.toLocalDate()); } catch (Exception e) { log.warn("Fechas especiales: {}", e.getMessage()); }
         }
         if (t.getHour() == 3 && t.getMinute() == 0) sent.deleteBySentAtBefore(LocalDateTime.now().minusDays(60));
     }
@@ -138,10 +148,12 @@ public class NotificationJob {
 
     // ── Cumpleaños ─────────────────────────────────────────────────────────
     private void birthdays(LocalDate today) {
+        String todayKey = key(today.getMonthValue(), today.getDayOfMonth());
         for (Birthday b : birthdays.findAll()) {
             int day = b.getDay();
             if (b.getMonth() == 2 && day == 29 && !Year.isLeap(today.getYear())) day = 28;
             if (b.getMonth() != today.getMonthValue() || day != today.getDayOfMonth()) continue;
+            if (SPECIAL_DATES.containsKey(todayKey)) continue; // lo manda specialDates() con saludo propio
             if (!firstTime("birthday:" + b.getId() + ":" + today)) continue;
 
             String age = "";
@@ -150,6 +162,18 @@ public class NotificationJob {
             }
             push.sendToAll("🎂 Hoy cumple " + b.getName(), "No te olvides de saludarle" + age, "/cumpleanos.html?q=" + enc(b.getName()), "birthday-" + b.getId());
         }
+    }
+
+    // ── Aniversario y cumples de los dos ────────────────────────────────────
+    private void specialDates(LocalDate today) {
+        String[] msg = SPECIAL_DATES.get(key(today.getMonthValue(), today.getDayOfMonth()));
+        if (msg == null) return;
+        if (!firstTime("special:" + today)) return;
+        push.sendToAll(msg[0], msg[1], "/index.html", "special-" + today.getMonthValue() + "-" + today.getDayOfMonth());
+    }
+
+    private static String key(int month, int day) {
+        return String.format("%02d-%02d", month, day);
     }
 
     // ── Estrenos (series y películas de la Watchlist) ──────────────────────
