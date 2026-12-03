@@ -1205,7 +1205,7 @@
                     </div>
                 </div>
                 <div class="calendar-filters">
-                    <select class="cal-filter-select" id="calCategoryFilter" aria-label="Categoría"></select>
+                    <div class="cal-filter-group" id="calCategoryChips"></div>
                     <select class="cal-filter-select" id="calPriorityFilter" aria-label="Prioridad"></select>
                     <button class="cal-filter-chip cal-filter-toggle" id="calSharedFilterBtn" onclick="toggleCalSharedFilter()">Compartidas</button>
                 </div>
@@ -1402,7 +1402,9 @@
         let partnerId = null;
 
         /* ── Filtros del calendario ── */
-        let calCategoryFilter = 'all';
+        // Categoría: conjunto de ids activos. Vacío = todas (sin filtrar).
+        // Se puede tildar más de una a la vez (ej. "Final" + "Personal" juntas).
+        let calCategoryFilters = new Set();
         let calPriorityFilter = 'all';
         let calSharedOnly     = false;
 
@@ -1416,11 +1418,23 @@
         }
 
         function renderCalFilters() {
-            const catSel = document.getElementById('calCategoryFilter');
-            catSel.innerHTML = `<option value="all">Todas las categorías</option>` +
-                categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
-            catSel.value = calCategoryFilter;
-            catSel.onchange = () => { calCategoryFilter = catSel.value; syncCalFilterUI(); renderCalendar(); };
+            const chipsBox = document.getElementById('calCategoryChips');
+            chipsBox.innerHTML = `<button type="button" class="cal-filter-chip" data-cat="all">Todas</button>` +
+                categories.map(cat => `
+                    <button type="button" class="cal-filter-chip" data-cat="${cat.id}">
+                        <span class="chip-dot" style="background:${catStyle(cat).color}"></span>${cat.name}
+                    </button>`).join('');
+            chipsBox.onclick = e => {
+                const btn = e.target.closest('button[data-cat]');
+                if (!btn) return;
+                if (btn.dataset.cat === 'all') calCategoryFilters.clear();
+                else {
+                    const id = btn.dataset.cat;
+                    calCategoryFilters.has(id) ? calCategoryFilters.delete(id) : calCategoryFilters.add(id);
+                }
+                syncCalFilterUI();
+                renderCalendar();
+            };
 
             const prioSel = document.getElementById('calPriorityFilter');
             prioSel.innerHTML = `<option value="all">Toda prioridad</option>` +
@@ -1430,9 +1444,12 @@
             syncCalFilterUI();
         }
 
-        // Resalta los selects que están filtrando algo
+        // Resalta los chips/selects que están filtrando algo
         function syncCalFilterUI() {
-            document.getElementById('calCategoryFilter').classList.toggle('active', calCategoryFilter !== 'all');
+            document.querySelectorAll('#calCategoryChips button[data-cat]').forEach(btn => {
+                const isAll = btn.dataset.cat === 'all';
+                btn.classList.toggle('active', isAll ? calCategoryFilters.size === 0 : calCategoryFilters.has(btn.dataset.cat));
+            });
             document.getElementById('calPriorityFilter').classList.toggle('active', calPriorityFilter !== 'all');
         }
 
@@ -1443,7 +1460,7 @@
         }
 
         function taskPassesCalFilters(t) {
-            if (calCategoryFilter !== 'all' && t.category?.id != calCategoryFilter) return false;
+            if (calCategoryFilters.size && !calCategoryFilters.has(String(t.category?.id))) return false;
             if (calPriorityFilter !== 'all' && (t.priority || 'NONE') !== calPriorityFilter) return false;
             if (calSharedOnly && !(t.sharedWith && t.sharedWith.length)) return false;
             return true;
