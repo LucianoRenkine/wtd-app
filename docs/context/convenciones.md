@@ -17,6 +17,22 @@ Cada vez que se pushea una release a prod, publicar la novedad en
 - Va en un **commit propio** (`feat: novedades de …`) que se pushea al final, cuando lo anterior ya está en prod.
 - Tono: lo que el usuario puede hacer ahora, no detalles técnicos. Sin mencionar archivos ni endpoints.
 
+## Lanzamientos programados para una fecha
+Cuando el usuario dice **"quiero que esto salga/se habilite/se publique el día X"**, es literal: no tiene que
+verse nada distinto antes de esa fecha, ni bien se pushea. No alcanza con "ya va a estar deployado para
+entonces" — hay que esconder la feature en sí, no solo el aviso. Pasó más de una vez que se confirmó "sí, llega
+para esa fecha" cuando en realidad se habilitaba apenas se pusheaba.
+- **Dos partes, las dos con fecha**: la novedad en el changelog (ya se esconde sola hasta su `date`, ver arriba)
+  **y la feature/UI misma** (el changelog no esconde nada más que a sí mismo).
+- Para esconder la UI hasta una fecha puntual (pasa una sola vez, no se repite cada año): `isLive('YYYY-MM-DD')`
+  en `js/api.js` — devuelve `true` recién cuando la fecha real llega. Se puede pushear ya con la sección/el botón
+  ya escondido (`hidden` / `if (!isLive(...)) return;`), sin que haga falta otro deploy el día en cuestión.
+  Grepear `isLive(` para ver todo lo que está esperando una fecha.
+- Para algo que se repite todos los años según mes/día (como la decoración de navidad) no sirve `isLive()` — ver
+  el patrón de `js/xmas.js` (compara mes y día de hoy, no la fecha completa).
+- Antes de decir "sí, llega para esa fecha", **probar las dos cosas**: que hoy (antes de la fecha) no se vea nada
+  nuevo, y que forzando la fecha (simulada, sin tocar el reloj real) sí aparezca. No alcanza con probar una sola.
+
 ## Git
 - **Commits separados por temática** y pusheados por separado. Mensajes en español, `feat:` / `fix:` / `docs:`,
   cuerpo corto explicando el qué y el porqué. Trailer `Co-Authored-By` según indique el entorno.
