@@ -1,12 +1,14 @@
 package org.example.wtdapp.scheduler;
 
 import org.example.wtdapp.entity.Birthday;
+import org.example.wtdapp.entity.Evento;
 import org.example.wtdapp.entity.PushSubscription;
 import org.example.wtdapp.entity.SentNotification;
 import org.example.wtdapp.entity.Task;
 import org.example.wtdapp.entity.User;
 import org.example.wtdapp.entity.WatchlistItem;
 import org.example.wtdapp.repository.BirthdayRepository;
+import org.example.wtdapp.repository.EventoRepository;
 import org.example.wtdapp.repository.PushSubscriptionRepository;
 import org.example.wtdapp.repository.SentNotificationRepository;
 import org.example.wtdapp.repository.TaskRepository;
@@ -51,10 +53,11 @@ public class NotificationJob {
     private static final Duration REMINDER_LEAD = Duration.ofMinutes(15);
     private static final Duration REMINDER_GRACE = Duration.ofMinutes(30);   // después del inicio ya no tiene sentido avisar
 
-    /** Aniversario y cumples de los dos: un saludo propio en vez del genérico de
-     *  cumpleaños, todos los años, sin tocar nada. Clave "MM-dd" → {título, cuerpo}. */
+    /** Cumples de los dos: un saludo propio en vez del genérico de
+     *  cumpleaños, todos los años, sin tocar nada. Clave "MM-dd" → {título, cuerpo}.
+     *  El aniversario (y cualquier otro evento especial) sale de la tabla
+     *  Evento — ver eventos(), no está hardcodeado acá. */
     private static final Map<String, String[]> SPECIAL_DATES = Map.of(
-        "12-21", new String[]{"💕 Feliz aniversario",            "Un año más juntos. Te amo."},
         "01-27", new String[]{"🎂 Feliz cumpleaños, Juli 💕",     "Que la pases hermosa. Te amo."},
         "05-11", new String[]{"🎂 Feliz cumpleaños, Lulo 💕",     "Que la pases hermoso. Te amo."}
     );
@@ -67,6 +70,7 @@ public class NotificationJob {
     @Autowired private WtdPushService push;
     @Autowired private TaskRepository tasks;
     @Autowired private BirthdayRepository birthdays;
+    @Autowired private EventoRepository eventoRepo;
     @Autowired private WatchlistItemRepository watchlist;
     @Autowired private SentNotificationRepository sent;
     @Autowired private PushSubscriptionRepository subscriptions;
@@ -85,6 +89,7 @@ public class NotificationJob {
             try { birthdays(now.toLocalDate()); } catch (Exception e) { log.warn("Cumpleaños: {}", e.getMessage()); }
             try { premieres(now.toLocalDate()); } catch (Exception e) { log.warn("Estrenos: {}", e.getMessage()); }
             try { specialDates(now.toLocalDate()); } catch (Exception e) { log.warn("Fechas especiales: {}", e.getMessage()); }
+            try { eventos(now.toLocalDate()); } catch (Exception e) { log.warn("Eventos: {}", e.getMessage()); }
         }
         if (t.getHour() == 3 && t.getMinute() == 0) sent.deleteBySentAtBefore(LocalDateTime.now().minusDays(60));
     }
@@ -174,6 +179,18 @@ public class NotificationJob {
 
     private static String key(int month, int day) {
         return String.format("%02d-%02d", month, day);
+    }
+
+    // ── Eventos especiales (Aniversario, y lo que se sume desde Eventos) ────
+    private void eventos(LocalDate today) {
+        for (Evento e : eventoRepo.findAll()) {
+            if (e.getMonth() != today.getMonthValue() || e.getDay() != today.getDayOfMonth()) continue;
+            if (!firstTime("evento:" + e.getId() + ":" + today)) continue;
+
+            String icon = (e.getIcon() == null || e.getIcon().isBlank()) ? "⭐" : e.getIcon();
+            String body = (e.getNote() == null || e.getNote().isBlank()) ? "¡Feliz " + e.getName() + "!" : e.getNote();
+            push.sendToAll(icon + " Hoy es " + e.getName(), body, "/index.html", "evento-" + e.getId());
+        }
     }
 
     // ── Estrenos (series y películas de la Watchlist) ──────────────────────
