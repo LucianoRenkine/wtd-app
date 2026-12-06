@@ -1208,6 +1208,8 @@
                     <div class="cal-filter-group" id="calCategoryChips"></div>
                     <select class="cal-filter-select" id="calPriorityFilter" aria-label="Prioridad"></select>
                     <button class="cal-filter-chip cal-filter-toggle" id="calSharedFilterBtn" onclick="toggleCalSharedFilter()">Compartidas</button>
+                    <button class="cal-filter-chip cal-filter-toggle" id="calShowPagosBtn" onclick="toggleCalShowPagos()" title="Mostrar/ocultar suscripciones y tareas repetidas">Pagos</button>
+                    <button class="cal-filter-chip cal-filter-toggle" id="calShowCumplesBtn" onclick="toggleCalShowCumples()" title="Mostrar/ocultar cumpleaños">Cumpleaños</button>
                 </div>
                 <div class="calendar-grid" id="calendarGrid">
                     <div class="loading">Cargando calendario...</div>
@@ -1400,10 +1402,12 @@
         let allRecurrings = [];
         let categories = [];
 
-        // Ajustes ▸ "Ocultar pagos y cumpleaños": no borra nada, solo deja
-        // de mostrar los cumpleaños cargados y las suscripciones/tareas
-        // repetidas acá (Navidad, Año nuevo y Aniversario no cuentan).
-        function hidePagosCumples() { return localStorage.getItem('wtdHidePagosCumples') === '1'; }
+        // Chips "Pagos"/"Cumpleaños" del filtro: no borran nada, solo dejan
+        // de mostrar las suscripciones/tareas repetidas y los cumpleaños
+        // cargados acá (Navidad, Año nuevo y Aniversario no cuentan). Por
+        // defecto se muestran los dos — hay que ocultarlos a propósito.
+        function showPagos()   { return localStorage.getItem('wtdShowPagos')   !== '0'; }
+        function showCumples() { return localStorage.getItem('wtdShowCumples') !== '0'; }
         let partnerId = null;
 
         /* ── Filtros del calendario ── */
@@ -1423,6 +1427,7 @@
         }
 
         function renderCalFilters() {
+            syncPagosCumplesChipsUI();
             const chipsBox = document.getElementById('calCategoryChips');
             chipsBox.innerHTML = `<button type="button" class="cal-filter-chip" data-cat="all">Todas</button>` +
                 categories.map(cat => `
@@ -1462,6 +1467,26 @@
             calSharedOnly = !calSharedOnly;
             document.getElementById('calSharedFilterBtn').classList.toggle('active', calSharedOnly);
             renderCalendar();
+        }
+
+        function toggleCalShowPagos() {
+            localStorage.setItem('wtdShowPagos', showPagos() ? '0' : '1');
+            syncPagosCumplesChipsUI();
+            renderCalendar();
+        }
+
+        function toggleCalShowCumples() {
+            localStorage.setItem('wtdShowCumples', showCumples() ? '0' : '1');
+            syncPagosCumplesChipsUI();
+            renderCalendar();
+        }
+
+        // Los chips arrancan "prendidos" (se muestran) — se resaltan cuando
+        // están ocultando algo, no al revés, para que coincida con el resto
+        // de los chips del filtro (resaltado = "esto está filtrando").
+        function syncPagosCumplesChipsUI() {
+            document.getElementById('calShowPagosBtn').classList.toggle('active', !showPagos());
+            document.getElementById('calShowCumplesBtn').classList.toggle('active', !showCumples());
         }
 
         function taskPassesCalFilters(t) {
@@ -1649,7 +1674,7 @@
             dayNum.textContent = day;
             const dayHead = document.createElement('div');
             dayHead.className = 'day-head';
-            const dayBdays = hidePagosCumples() ? [] : allBirthdays.filter(b => bdayOnDay(b, dayStr));
+            const dayBdays = showCumples() ? allBirthdays.filter(b => bdayOnDay(b, dayStr)) : [];
             if (dayBdays.length) {
                 const mark = document.createElement('span');
                 mark.className = 'bday-mark';
@@ -1720,7 +1745,7 @@
             // Suscripciones y tareas repetidas sí, al final del día (después de
             // las tareas) — así no tapan lo que hay que hacer apenas se abre
             // el mes.
-            const dayRecs = hidePagosCumples() ? [] : allRecurrings.filter(r => recOnDay(r, dayStr));
+            const dayRecs = showPagos() ? allRecurrings.filter(r => recOnDay(r, dayStr)) : [];
             const dayItems = [...dayTasks.map(t => ({ task: t })), ...dayRecs.map(r => ({ rec: r }))];
             dayItems.slice(0, MAX_PILLS).forEach(it => {
                 cell.appendChild(it.rec ? buildRecurringPill(it.rec, dayStr) : buildPill(it.task, dayStr, date));
@@ -2363,8 +2388,8 @@
             });
             const isTimed = t => !t.allDay && t.startTime && !(t.endDate && t.endDate !== t.startDate);
             const allDay = tasks.filter(t => !isTimed(t));
-            const bdays = hidePagosCumples() ? [] : allBirthdays.filter(b => bdayOnDay(b, dayStr));
-            const recs = hidePagosCumples() ? [] : allRecurrings.filter(r => recOnDay(r, dayStr));
+            const bdays = showCumples() ? allBirthdays.filter(b => bdayOnDay(b, dayStr)) : [];
+            const recs = showPagos() ? allRecurrings.filter(r => recOnDay(r, dayStr)) : [];
             const timed = tasks.filter(isTimed);
 
             const weekday = WEEKDAYS_DETAIL[date.getDay()];

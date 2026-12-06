@@ -54,9 +54,9 @@
     "sections": [
       {
         "icon": "🙈",
-        "title": "Ajustes",
+        "title": "Calendario",
         "items": [
-          "Nuevo check en Ajustes ▸ Calendario y Home: \"Ocultar pagos y cumpleaños\". No borra nada, solo deja de mostrarlos en el calendario y en Home cuando lo querés más despejado."
+          "Dos chips nuevos junto a los filtros del Calendario: \"Pagos\" y \"Cumpleaños\", para ocultarlos ahí (y en \"Lo que viene\" de Home) cuando lo querés más despejado. No borra nada, se puede volver a mostrar cuando quieras."
         ]
       }
     ]
