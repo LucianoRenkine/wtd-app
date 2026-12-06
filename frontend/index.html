@@ -953,6 +953,7 @@
                 <a href="calendar.html">Calendario</a>
                 <a href="watchlist.html">Watchlist</a>
                 <a href="cumpleanos.html">Cumpleaños</a>
+                <a href="eventos.html">Eventos</a>
                 <a href="suscripciones.html">Suscripciones</a>
             </nav>
             <a href="#" class="side-nav-logout" onclick="doLogout(event)">⏻ Cerrar sesión</a>
@@ -990,6 +991,7 @@
                         <li><a href="calendar.html">Calendario</a></li>
                         <li><a href="watchlist.html">Watchlist</a></li>
                         <li><a href="cumpleanos.html">Cumpleaños</a></li>
+                        <li><a href="eventos.html">Eventos</a></li>
                         <li><a href="suscripciones.html">Suscripciones</a></li>
                         <li><a href="ajustes.html">Ajustes</a></li>
                         <hr class="sidebar-divider">
@@ -1274,6 +1276,7 @@
     <script src="js/catalog.js?v=2"></script>
     <script src="js/api.js?v=7"></script>
     <script src="js/birthdays.js?v=1"></script>
+    <script src="js/eventos.js?v=1"></script>
     <script>
         /* ── Auth guard ── */
         if (!localStorage.getItem('wtdAuth')) {
@@ -1805,19 +1808,26 @@
             xmasClose();
         }
 
-        /* ── Aniversario (21/12) y cumples de los dos (27/1, 11/5) ──
-           Mismas fechas que el saludo especial del backend (NotificationJob).
+        /* ── Cumples de los dos (27/1, 11/5): texto fijo. Aniversario y
+           cualquier otro Evento especial: el texto sale de /eventos, no
+           hace falta tocar código para sumar uno nuevo.
            ?specialPreview=aniversario|juli|lulo fuerza el cartel, para probar. */
-        (function specialBannerInit() {
+        (async function specialBannerInit() {
             const SPECIAL = {
-                '12-21': '💕 Hoy es aniversario. ¡Feliz aniversario!',
                 '01-27': '🎂 Hoy cumple Juli. ¡Feliz cumpleaños, amor! 💕',
                 '05-11': '🎂 Hoy cumple Lulo. ¡Feliz cumpleaños, amor! 💕'
             };
             const previewKey = { aniversario: '12-21', juli: '01-27', lulo: '05-11' }[new URLSearchParams(location.search).get('specialPreview')];
             const today = new Date();
             const todayKey = previewKey || `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-            const text = SPECIAL[todayKey];
+
+            let text = SPECIAL[todayKey];
+            if (!text) {
+                const eventos = await EventoApi.list();
+                const match = (eventos || []).find(ev =>
+                    previewKey === '12-21' ? ev.name === 'Aniversario' : eventoOnDay(ev, toLocalDateStr(today)));
+                if (match) text = `${match.icon || '⭐'} Hoy es ${match.name}. ${match.note || `¡Feliz ${match.name}!`}`;
+            }
             if (!text) return;
 
             if (!previewKey && localStorage.getItem('wtdSpecialSeenDate') === toLocalDateStr(today)) return;
