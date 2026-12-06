@@ -1146,6 +1146,7 @@
                 <a href="calendar.html" class="active">Calendario</a>
                 <a href="watchlist.html">Watchlist</a>
                 <a href="cumpleanos.html">Cumpleaños</a>
+                <a href="eventos.html">Eventos</a>
                 <a href="suscripciones.html">Suscripciones</a>
             </nav>
             <a href="#" class="side-nav-logout" onclick="doLogout(event)">⏻ Cerrar sesión</a>
@@ -1181,6 +1182,7 @@
                         <li><a href="calendar.html" class="active">Calendario</a></li>
                         <li><a href="watchlist.html">Watchlist</a></li>
                         <li><a href="cumpleanos.html">Cumpleaños</a></li>
+                        <li><a href="eventos.html">Eventos</a></li>
                         <li><a href="suscripciones.html">Suscripciones</a></li>
                         <li><a href="ajustes.html">Ajustes</a></li>
                         <hr class="sidebar-divider">
@@ -1369,6 +1371,7 @@
     <script src="js/catalog.js?v=2"></script>
     <script src="js/api.js?v=7"></script>
     <script src="js/birthdays.js?v=1"></script>
+    <script src="js/eventos.js?v=1"></script>
     <script src="js/recurring.js?v=1"></script>
     <script>
         /* ── Hamburger ── */
@@ -1399,6 +1402,7 @@
         let selectedDate = new Date();
         let allTasks = [];
         let allBirthdays = [];
+        let allEventos = [];
         let allRecurrings = [];
         let categories = [];
 
@@ -1534,12 +1538,14 @@
                 history.replaceState(null, '', 'calendar.html');
             }
 
-            // Load tasks (+ cumpleaños, que se piden en paralelo)
+            // Load tasks (+ cumpleaños y eventos, que se piden en paralelo)
             const bdayPromise = BirthdayApi.list();
             const recPromise = RecurringApi.list();
+            const eventoPromise = EventoApi.list();
             await loadTasks();
             allBirthdays = (await bdayPromise) || [];
             allRecurrings = (await recPromise) || [];
+            allEventos = (await eventoPromise) || [];
 
             // Render calendar
             renderCalendar();
@@ -1695,18 +1701,22 @@
                 mark.textContent = isXmas ? '🎄 Navidad' : '🎆 Año nuevo';
                 dayHead.appendChild(mark);
             }
-            // Aniversario: los cumples de Ju y Lulo ya se marcan solos (son
-            // cumpleaños cargados), esto es solo para el 21/12.
-            // OJO: hasta que pase el 21/12/2026 no se muestra por adelantado
-            // (es sorpresa) — navegando el calendario hacia ese día no se
-            // tiene que notar. Años siguientes se muestra siempre, normal.
-            const isFirstAniversarioSurprise = dayStr === '2026-12-21' && !isLive('2026-12-21');
-            if (dayStr.endsWith('-12-21') && !isFirstAniversarioSurprise) {
+            // Eventos especiales (Navidad y Año nuevo son aparte, en
+            // js/xmas.js — esto es para Aniversario y lo que se sume en
+            // Eventos). El aniversario, la primera vez, no se adelanta antes
+            // de que pase (era sorpresa) — ver docs/context/convenciones.md.
+            const dayEventos = allEventos.filter(ev => eventoOnDay(ev, dayStr));
+            dayEventos.forEach(ev => {
+                if (ev.name === 'Aniversario' && dayStr === '2026-12-21' && !isLive('2026-12-21')) return;
                 const mark = document.createElement('span');
                 mark.className = 'bday-mark xmas-day-mark';
-                mark.textContent = '💕 Aniversario';
+                mark.textContent = `${ev.icon || '⭐'} ${ev.name}`;
+                mark.addEventListener('click', e => {
+                    e.stopPropagation();
+                    window.location.href = 'eventos.html?q=' + encodeURIComponent(ev.name);
+                });
                 dayHead.appendChild(mark);
-            }
+            });
             dayHead.appendChild(dayNum);
             cell.appendChild(dayHead);
 

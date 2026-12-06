@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-05-eventos",
+    "date": "2026-12-05",
+    "title": "💕 Nueva página Eventos",
+    "summary": "Fechas especiales (aniversario, y las que sumes) aparte de las tareas, con su propio saludo.",
+    "sections": [
+      {
+        "icon": "💕",
+        "title": "Eventos",
+        "items": [
+          "Nueva página Eventos en el menú: fechas especiales que se repiten solas todos los años (como el aniversario), separadas de las tareas.",
+          "Cada evento tiene su ícono, se marca en el calendario y manda un saludo propio por Home y por notificación el día que cae — sin que haga falta tocar nada, también para los que sumes vos."
+        ]
+      }
+    ]
+  },
+  {
     "id": "2027-01-01-ano-nuevo",
     "date": "2027-01-01",
     "title": "🎆 Feliz año nuevo",
